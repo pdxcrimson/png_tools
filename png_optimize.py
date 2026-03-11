@@ -16,15 +16,20 @@ for root, subfolders, files in os.walk(directory):
 
             # PyPNG requires a binary file
             with open(inputfile, "rb") as pngfile:
-                reader = png.Reader(file=pngfile)
-                width, height, rows, info = reader.read()
+                # reader = png.Reader(filename=pngfile)
+                # width, height, rows, info = reader.read()
 
                 # Convert to RGB8
                 rgb_reader = png.Reader(file=open(inputfile, "rb"))
-                width2, height2, pixels, info2 = rgb_reader.asRGB8()
+                try:
+                    width, height, pixels, info = rgb_reader.asRGBA8()
+                except png.Error:
+                    continue
 
                 grayscale = info.get('greyscale', False)
-                print("RGB8 data loaded")
+                alpha = info.get('alpha', False)
+                print("RGB8A data loaded")
+                print(inputfile, alpha)
 
                 if not grayscale:
                     # Convert pixel rows into palette indices
@@ -32,14 +37,21 @@ for root, subfolders, files in os.walk(directory):
                     px_map = []
 
                     pixel_rows = list(pixels)
-
+                    
                     for row in pixel_rows:
+                        # print(row, len(row))
                         mapped_row = []
-                        for x in range(width2):
-                            rgb = (row[x*3], row[x*3+1], row[x*3+2])
-                            if rgb not in palette:
-                                palette.append(rgb)
-                            mapped_row.append(palette.index(rgb))
+                        for x in range(width):
+                            if alpha:
+                                rgba = (row[x*4], row[x*4+1], row[x*4+2], row[x*4+3])
+                                if rgba not in palette:
+                                    palette.append(rgba)
+                                mapped_row.append(palette.index(rgba))
+                            else:
+                                rgb = (row[x*3], row[x*3+1], row[x*3+2])
+                                if rgb not in palette:
+                                    palette.append(rgb)
+                                mapped_row.append(palette.index(rgb))
                         px_map.append(mapped_row)
 
                     # Optional debug output
@@ -71,8 +83,8 @@ for root, subfolders, files in os.walk(directory):
 
                         try:
                             writer = png.Writer(
-                                width2,
-                                height2,
+                                width,
+                                height,
                                 greyscale=False,
                                 compression=9,
                                 palette=palette,
@@ -83,5 +95,4 @@ for root, subfolders, files in os.walk(directory):
                         except Exception as e:
                             print("Exception:", e)
                             continue
-
                     time.sleep(2)
