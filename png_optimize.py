@@ -1,7 +1,6 @@
 import os
 import png
 import math
-import time
 
 print("PNG optimizer")
 directory = input("Type the directory that you want optimized:\n")
@@ -95,4 +94,3 @@ for root, subfolders, files in os.walk(directory):
                         except Exception as e:
                             print("Exception:", e)
                             continue
-                    time.sleep(2)
