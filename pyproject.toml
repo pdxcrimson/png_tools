@@ -1,0 +1,9 @@
+[project]
+name = "png-tools"
+version = "0.1.0"
+description = "Python scripts using pypng"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pypng>=0.20220715.0",
+]
